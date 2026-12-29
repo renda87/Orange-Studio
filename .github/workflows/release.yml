@@ -182,35 +182,30 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-
+          
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          targets: armv7-linux-androideabi
 
       - uses: Swatinem/rust-cache@v2
 
       - name: Build and package
         run: tools/android-dist.sh
 
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orange-Studio-android-arm32
+          path: Orange-Studio-android-arm32.apk
+
       - name: Release
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           name: Orange Studio ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           body: |
-            Orange Studio for Windows (x64), Linux (x64), macOS (Apple Silicon) and Android (arm64): the portable builds run on
-            Windows 10 and 11, Linux on X11 or Wayland, macOS 11 or newer, and natively on Android, no Wine needed.
-
-            Orange Studio is based on Lemon Studio by ItsAlphaNeon (https://github.com/ItsAlphaNeon/Lemon-Studio), free software
-            under the GPL 3.0 or later. The Android port's scaffolding follows daijro's honeydew
-            (https://github.com/daijro/honeydew), credited in THIRD-PARTY-NOTICES.txt.
-
-            - Unzip and run `orangestudio` (`orangestudio.exe` on Windows): no installer, and nothing else to install.
-              On Android, install the APK and open Orange Studio from the launcher.
-            - On macOS, unzip and move the app to Applications. It is not signed: the first time, right click it and pick Open.
-              roll draws slide and portamento notes (the Note properties menu).
-            - Desktop audio is unchanged; on Android the device plays through AAudio at the device's own settings.
-            - If it will not start, `%APPDATA%\Orange Studio\panic-log.txt` (Windows), `~/.config/Orange Studio/panic-log.txt`
-              (Linux) or the app folder's panic-log.txt (Android) says why.
-          files: Orange-Studio-android-arm64.apk
+            Orange Studio for Android (arm32).
+          files: Orange-Studio-android-arm32.apk
           fail_on_unmatched_files: true
+
